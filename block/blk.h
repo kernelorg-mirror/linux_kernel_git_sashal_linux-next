@@ -160,18 +160,17 @@ static inline bool bvec_gap_to_prev(const struct queue_limits *lim,
 	return __bvec_gap_to_prev(lim, bprv, offset);
 }
 
+static inline bool bio_mergeable(struct bio *bio)
+{
+	if (!op_is_mergeable(bio_op(bio)))
+		return false;
+
+	return !(bio->bi_opf & REQ_NOMERGE_FLAGS);
+}
+
 static inline bool rq_mergeable(struct request *rq)
 {
-	if (blk_rq_is_passthrough(rq))
-		return false;
-
-	if (req_op(rq) == REQ_OP_FLUSH)
-		return false;
-
-	if (req_op(rq) == REQ_OP_WRITE_ZEROES)
-		return false;
-
-	if (req_op(rq) == REQ_OP_ZONE_APPEND)
+	if (!op_is_mergeable(req_op(rq)))
 		return false;
 
 	if (rq->cmd_flags & REQ_NOMERGE_FLAGS)
@@ -355,7 +354,7 @@ bool blk_insert_flush(struct request *rq);
 void elv_update_nr_hw_queues(struct request_queue *q,
 		struct elv_change_ctx *ctx);
 void elevator_set_default(struct request_queue *q);
-void elevator_set_none(struct request_queue *q);
+unsigned int elevator_set_none(struct request_queue *q);
 
 ssize_t part_size_show(struct device *dev, struct device_attribute *attr,
 		char *buf);
