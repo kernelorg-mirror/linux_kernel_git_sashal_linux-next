@@ -2383,7 +2383,7 @@ static int starvis2_probe(struct i2c_client *client)
 	struct starvis2 *starvis2;
 	int ret, i;
 
-	starvis2 = devm_kzalloc(&client->dev, sizeof(*starvis2), GFP_KERNEL);
+	starvis2 = devm_kzalloc_obj(&client->dev, *starvis2);
 	if (!starvis2)
 		return -ENOMEM;
 
